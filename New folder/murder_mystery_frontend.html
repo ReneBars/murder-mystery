@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Murder Mystery Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Georgia', serif;
+            background: linear-gradient(135deg, #2c1810 0%, #1a0f08 100%);
+            color: #e8d7c7;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(139, 69, 19, 0.1);
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(10px);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #8b4513;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            color: #cd853f;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
+            margin-bottom: 10px;
+        }
+
+        .game-section {
+            margin-bottom: 30px;
+            padding: 20px;
+            background: rgba(139, 69, 19, 0.05);
+            border-radius: 10px;
+            border: 1px solid #8b4513;
+        }
+
+        .section-title {
+            font-size: 1.4em;
+            color: #daa520;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .card {
+            background: rgba(139, 69, 19, 0.2);
+            border: 1px solid #8b4513;
+            border-radius: 10px;
+            padding: 20px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 20px rgba(218, 165, 32, 0.3);
+        }
+
+        .card h3 {
+            color: #daa520;
+            margin-bottom: 10px;
+            font-size: 1.2em;
+        }
+
+        .card p {
+            line-height: 1.6;
+            margin-bottom: 8px;
+        }
+
+        .evidence-list {
+            margin-top: 10px;
+            padding-left: 20px;
+        }
+
+        .evidence-item {
+            color: #cd853f;
+            margin-bottom: 5px;
+        }
+
+        .button {
+            background: linear-gradient(45deg, #8b4513, #cd853f);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            margin: 10px 5px;
+        }
+
+        .button:hover {
+            background: linear-gradient(45deg, #cd853f, #daa520);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(218, 165, 32, 0.4);
+        }
+
+        .button:disabled {
+            background: #666;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .progress-bar {
+            background: rgba(139, 69, 19, 0.3);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+
+        .progress-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+            color: #daa520;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+        }
+
+        .modal-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: linear-gradient(135deg, #2c1810 0%, #1a0f08 100%);
+            border: 2px solid #8b4513;
+            border-radius: 15px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+        }
+
+        .close {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            font-size: 28px;
+            color: #daa520;
+            cursor: pointer;
+        }
+
+        .intro-section {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: rgba(139, 69, 19, 0.1);
+            border-radius: 10px;
+        }
+
+        .victim-info {
+            background: rgba(139, 69, 19, 0.15);
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+
+        #gameContent {
+            display: none;
+        }
+
+        .accusation-section {
+            text-align: center;
+            margin-top: 30px;
+            padding: 20px;
+            background: rgba(139, 69, 19, 0.1);
+            border-radius: 10px;
+        }
+
+        .loading {
+            text-align: center;
+            color: #daa520;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔍 Murder Mystery Detective Game</h1>
+            <p>Solve the case using your investigative skills</p>
+        </div>
+
+        <div id="loadingSection" class="loading">
+            <p>Loading game data...</p>
+        </div>
+
+        <div id="introSection" class="intro-section" style="display: none;">
+            <h2 id="gameTitle"></h2>
+            <p id="gameDescription"></p>
+            <div id="victimInfo" class="victim-info"></div>
+            <button class="button" onclick="startGame()">Start Investigation</button>
+        </div>
+
+        <div id="gameContent">
+            <div class="progress-bar">
+                <div class="progress-item">
+                    <span>Suspects Interviewed:</span>
+                    <span id="interviewedCount">0/4</span>
+                </div>
+                <div class="progress-item">
+                    <span>Locations Searched:</span>
+                    <span id="searchedCount">0/4</span>
+                </div>
+                <div class="progress-item">
+                    <span>Evidence Discovered:</span>
+                    <span id="evidenceCount">0</span>
+                </div>
+                <div class="progress-item">
+                    <span>Accusations Made:</span>
+                    <span id="accusationCount">0</span>
+                </div>
+            </div>
+
+            <div class="game-section">
+                <h2 class="section-title">🕵️ Suspects</h2>
+                <div id="suspectsGrid" class="grid"></div>
+            </div>
+
+            <div class="game-section">
+                <h2 class="section-title">📍 Locations</h2>
+                <div id="locationsGrid" class="grid"></div>
+            </div>
+
+            <div class="accusation-section">
+                <h2 class="section-title">⚖️ Make Your Accusation</h2>
+                <p>Who do you think is the murderer?</p>
+                <div id="accusationButtons"></div>
+                <button class="button" onclick="resetGame()" style="background: #8b0000;">Reset Game</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal for interviews and searches -->
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <div id="modalContent"></div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:5000/api';
+        let gameData = {
+            suspects: [],
+            locations: [],
+            progress: {}
+        };
+
+        // Initialize the game
+        async function initGame() {
+            try {
+                const introResponse = await fetch(`${API_BASE}/game-intro`);
+                const intro = await introResponse.json();
+                
+                document.getElementById('gameTitle').textContent = intro.title;
+                document.getElementById('gameDescription').textContent = intro.description;
+                
+                const victimInfo = document.getElementById('victimInfo');
+                victimInfo.innerHTML = `
+                    <h3>Victim: ${intro.victim.name}</h3>
+                    <p><strong>Role:</strong> ${intro.victim.role}</p>
+                    <p><strong>Cause of Death:</strong> ${intro.victim.cause_of_death}</p>
+                    <p><strong>Location:</strong> ${intro.victim.location}</p>
+                    <p><strong>Time of Death:</strong> ${intro.victim.time_of_death}</p>
+                    <p><strong>Last Seen:</strong> ${intro.victim.last_seen}</p>
+                `;
+
+                // Load suspects and locations
+                const [suspectsResponse, locationsResponse] = await Promise.all([
+                    fetch(`${API_BASE}/suspects`),
+                    fetch(`${API_BASE}/locations`)
+                ]);
+
+                gameData.suspects = await suspectsResponse.json();
+                gameData.locations = await locationsResponse.json();
+
+                document.getElementById('loadingSection').style.display = 'none';
+                document.getElementById('introSection').style.display = 'block';
+                
+            } catch (error) {
+                console.error('Error initializing game:', error);
+                document.getElementById('loadingSection').innerHTML = '<p>Error loading game. Please make sure the Python server is running.</p>';
+            }
+        }
+
+        function startGame() {
+            document.getElementById('introSection').style.display = 'none';
+            document.getElementById('gameContent').style.display = 'block';
+            
+            renderSuspects();
+            renderLocations();
+            renderAccusationButtons();
+            updateProgress();
+        }
+
+        function renderSuspects() {
+            const grid = document.getElementById('suspectsGrid');
+            grid.innerHTML = '';
+            
+            gameData.suspects.forEach(suspect => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.innerHTML = `
+                    <h3>${suspect.name}</h3>
+                    <p><strong>Role:</strong> ${suspect.role}</p>
+                    <p><strong>Personality:</strong> ${suspect.personality}</p>
+                    <button class="button" onclick="interviewSuspect(${suspect.id})">Interview</button>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function renderLocations() {
+            const grid = document.getElementById('locationsGrid');
+            grid.innerHTML = '';
+            
+            gameData.locations.forEach(location => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.innerHTML = `
+                    <h3>${location.name}</h3>
+                    <p>${location.description}</p>
+                    <button class="button" onclick="searchLocation(${location.id})">Search</button>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function renderAccusationButtons() {
+            const container = document.getElementById('accusationButtons');
+            container.innerHTML = '';
+            
+            gameData.suspects.forEach(suspect => {
+                const button = document.createElement('button');
+                button.className = 'button';
+                button.textContent = `Accuse ${suspect.name}`;
+                button.onclick = () => makeAccusation(suspect.id);
+                container.appendChild(button);
+            });
+        }
+
+        async function interviewSuspect(suspectId) {
+            try {
+                const response = await fetch(`${API_BASE}/interview/${suspectId}`, {
+                    method: 'POST'
+                });
+                const result = await response.json();
+                
+                const modalContent = document.getElementById('modalContent');
+                modalContent.innerHTML = `
+                    <h3>Interview with ${result.suspect.name}</h3>
+                    <p><strong>Role:</strong> ${result.suspect.role}</p>
+                    <p><strong>Alibi:</strong> ${result.suspect.alibi}</p>
+                    <p><strong>Response:</strong> "${result.response}"</p>
+                    <div class="evidence-list">
+                        <h4>Evidence:</h4>
+                        ${result.suspect.evidence.map(e => `<div class="evidence-item">• ${e}</div>`).join('')}
+                    </div>
+                    <p><strong>Possible Motive:</strong> ${result.suspect.motive}</p>
+                `;
+                
+                document.getElementById('modal').style.display = 'block';
+                updateProgress();
+                
+            } catch (error) {
+                console.error('Error interviewing suspect:', error);
+            }
+        }
+
+        async function searchLocation(locationId) {
+            try {
+                const response = await fetch(`${API_BASE}/search/${locationId}`, {
+                    method: 'POST'
+                });
+                const result = await response.json();
+                
+                const modalContent = document.getElementById('modalContent');
+                modalContent.innerHTML = `
+                    <h3>Search Results: ${result.location.name}</h3>
+                    <p>${result.location.description}</p>
+                    <div class="evidence-list">
+                        <h4>Evidence Found:</h4>
+                        ${result.evidence_found.map(e => `<div class="evidence-item">• ${e}</div>`).join('')}
+                    </div>
+                    <p><strong>Accessible by:</strong> ${result.location.accessible_by.map(id => 
+                        gameData.suspects.find(s => s.id === id)?.name || 'Unknown'
+                    ).join(', ')}</p>
+                `;
+                
+                document.getElementById('modal').style.display = 'block';
+                updateProgress();
+                
+            } catch (error) {
+                console.error('Error searching location:', error);
+            }
+        }
+
+        async function makeAccusation(suspectId) {
+            try {
+                const response = await fetch(`${API_BASE}/accuse/${suspectId}`, {
+                    method: 'POST'
+                });
+                const result = await response.json();
+                
+                const modalContent = document.getElementById('modalContent');
+                
+                if (result.correct) {
+                    modalContent.innerHTML = `
+                        <h3>🎉 Case Solved!</h3>
+                        <p>${result.message}</p>
+                        <p><strong>Attempts:</strong> ${result.attempts}</p>
+                        <div class="evidence-list">
+                            <h4>Solution:</h4>
+                            <div class="evidence-item">Murderer: ${result.solution.murderer.name}</div>
+                            <div class="evidence-item">Weapon: ${result.solution.weapon.name}</div>
+                            <div class="evidence-item">Motive: ${result.solution.motive}</div>
+                            <div class="evidence-item">Method: ${result.solution.method}</div>
+                        </div>
+                    `;
+                } else {
+                    modalContent.innerHTML = `
+                        <h3>❌ Incorrect Accusation</h3>
+                        <p>${result.message}</p>
+                        <p><strong>Attempts:</strong> ${result.attempts}</p>
+                        <p><strong>Hint:</strong> ${result.hint}</p>
+                    `;
+                }
+                
+                document.getElementById('modal').style.display = 'block';
+                updateProgress();
+                
+            } catch (error) {
+                console.error('Error making accusation:', error);
+            }
+        }
+
+        async function updateProgress() {
+            try {
+                const response = await fetch(`${API_BASE}/progress`);
+                const progress = await response.json();
+                
+                document.getElementById('interviewedCount').textContent = `${progress.interviewed_suspects.length}/4`;
+                document.getElementById('searchedCount').textContent = `${progress.searched_locations.length}/4`;
+                document.getElementById('evidenceCount').textContent = progress.discovered_evidence.length;
+                document.getElementById('accusationCount').textContent = progress.accusations_made;
+                
+            } catch (error) {
+                console.error('Error updating progress:', error);
+            }
+        }
+
+        async function resetGame() {
+            try {
+                await fetch(`${API_BASE}/reset`, { method: 'POST' });
+                location.reload();
+            } catch (error) {
+                console.error('Error resetting game:', error);
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('modal').style.display = 'none';
+        }
+
+        // Initialize game when page loads
+        window.onload = initGame;
+	</script
+    <script src="game.js"></script>
+</body>
+</html>
